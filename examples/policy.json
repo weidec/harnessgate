@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "default": "deny",
+  "rules": [
+    {
+      "id": "read-only-tools",
+      "effect": "allow",
+      "tool": ["list_files", "read_file"]
+    },
+    {
+      "id": "allow-pytest",
+      "effect": "allow",
+      "tool": "run_command",
+      "when": { "command_matches": "^(python\\s+-m\\s+)?pytest(\\s+[-\\w./:=]+)*$" },
+      "reason": "Only the project test runner may be auto-approved"
+    },
+    {
+      "id": "writes-in-src",
+      "effect": "allow",
+      "tool": ["write_file", "replace_in_file"],
+      "when": { "path_glob": "src/*" }
+    },
+    {
+      "id": "never-push",
+      "effect": "deny",
+      "tool": "run_command",
+      "when": { "command_contains": "git push" },
+      "reason": "Publishing is a human decision"
+    },
+    {
+      "id": "never-delete-root",
+      "effect": "deny",
+      "tool": "run_command",
+      "when": { "command_matches": ".*(rm\\s+-rf\\s+/|Remove-Item\\s+-Recurse\\s+[A-Za-z]:\\\\).*" }
+    }
+  ]
+}
